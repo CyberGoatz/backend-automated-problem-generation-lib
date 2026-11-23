@@ -79,6 +79,15 @@ Supported variable types:
 * **password** - randomly generated characters
 * **port**     - randomly generated number
 * **text**     - randomly chosen sentence
+* **ip** / **ipv4** - randomly generated IPv4 address
+
+Added in 1.1.0:
+
+* **int**       - whole number between `min` and `max` (inclusive)
+* **hex**       - `length` hexadecimal characters (default 8), `case: lower` (default) or `upper`
+* **choice**    - one entry of the `values` list
+* **pattern**   - text built from `pattern`, where `{class:count}` placeholders are replaced by random characters
+* **timestamp** - date or time between `min` and `max`
 
 ## How should variable in the input file look like?
 
@@ -120,3 +129,113 @@ normal     - optional attribute
 - challenge_id - ID of the challenge where will be generated flag uploaded 
 
 > NOTE: challenge_id - works only with generator application (Kosc-automated-problem-generation-app)
+
+### Types added in 1.1.0
+
+| type | required | optional |
+| --- | --- | --- |
+| `int` | `min`, `max` (whole numbers, inclusive) | `prohibited` |
+| `hex` | - | `length` (1-512, default 8), `case` (`lower` or `upper`), `prohibited` |
+| `choice` | `values` (list of strings or numbers) | `prohibited` |
+| `pattern` | `pattern` | `prohibited` |
+| `timestamp` | `min`, `max` (ISO 8601 date or time; UTC unless an offset is given) | `step` (seconds, default 1), `format` (strftime, default `%Y-%m-%dT%H:%M:%SZ`), `prohibited` |
+| `mac` | - | `prefix` (0 to 5 leading octets, default `"02"`), `separator` (`:`, `-` or empty), `case`, `prohibited` |
+
+Placeholder classes for `pattern`: `d` digits, `l` lowercase letters, `u` uppercase letters, `a` letters and digits,
+`A` uppercase letters and digits, `w` lowercase letters and digits, `x` lowercase hex, `X` uppercase hex.
+
+      request_count:
+            type: int
+            min: 600
+            max: 900
+
+      nonce:
+            type: hex
+            length: 32
+
+      exfil_domain:
+            type: choice
+            values: [files-relay.example.net, cdn-sync.example.org, updates-portal.test]
+
+      access_key_id:
+            type: pattern
+            pattern: "AKIA{A:16}"
+
+      attacker_mac:
+            type: pattern
+            pattern: "02:00:5e:{x:2}:{x:2}:{x:2}"
+
+      first_login:
+            type: timestamp
+            min: "2026-11-04T23:00:00Z"
+            max: "2026-11-04T23:59:59Z"
+
+      removal_date:
+            type: timestamp
+            min: 2026-03-01
+            max: 2026-03-31
+            step: 86400
+            format: "%Y-%m-%d"
+
+      web_mac:
+            type: mac
+            prefix: "02:00:5e"
+
+#### A value that depends on an earlier variable
+
+`relative_to: <name>` (types `int` and `timestamp`) makes `min` and `max` offsets from the value of an earlier variable
+of the same type: whole numbers for `int`, seconds for `timestamp`.
+
+      first_call:
+            type: timestamp
+            min: "2026-11-04T19:30:00Z"
+            max: "2026-11-04T23:45:00Z"
+
+      key_created:
+            type: timestamp
+            relative_to: first_call
+            min: 600
+            max: 1800
+
+      total_lines:
+            type: int
+            relative_to: matching_lines      # an int declared above
+            min: 40
+            max: 90
+
+#### Extra exclusions (every type, including username, password, text, port and ip)
+
+| option | meaning |
+| --- | --- |
+| `prohibited_ranges` | list of `[low, high]` pairs that the value may not fall in (types `int`, `port`, `ip`, `timestamp`) |
+| `prohibited_patterns` | list of regular expressions; a value that fully matches one is drawn again |
+| `different_from` | name, or list of names, of earlier variables whose value this one must differ from |
+
+      open_port:
+            type: port
+            min: 10000
+            max: 39999
+            prohibited_ranges: [[20000, 20999], [27000, 27999]]
+
+      breakglass_user:
+            type: username
+            prohibited_patterns: ["root|admin.*", ".*test.*"]
+
+      union_count:
+            type: int
+            min: 31
+            max: 110
+            different_from: traversal_count
+
+A variable without these options is drawn exactly once, as before, so adding them to one variable does not change the
+others. If no value passes the exclusions the generator raises `generator.VariableError`.
+
+Rules for these types:
+
+- A value is always a non-empty string of at most 512 characters, without `$`, backslash, double quote or control
+  characters. A declaration that could produce one is rejected.
+- A wrong declaration (missing `min`, unknown placeholder class, every value prohibited, ...) raises
+  `generator.VariableError` naming the variable, instead of producing an empty or default value.
+- An unknown `type` now raises `generator.VariableError` too. Before 1.1.0 it silently gave an empty value.
+- Values of the older types are unchanged for every seed (`tests/legacy_values.json` checks this). Each variable is
+  seeded by its position in the file, so appending a variable does not change the others; inserting one in the middle does.

@@ -1,0 +1,28 @@
+flag_text:
+  type: text
+code:
+  type: password
+  length: 12
+short_code:
+  type: password
+  prohibited: ["easy"]
+attacker_ip:
+  type: ip
+  min: 203.0.113.2
+  max: 203.0.113.254
+  prohibited: ["203.0.113.80"]
+any_ip:
+  type: ipv4
+service_port:
+  type: port
+  min: 2000
+  max: 9000
+  prohibited: [8080, 8443]
+any_port:
+  type: port
+account:
+  type: username
+  prohibited: ["root", "admin"]
+account_len:
+  type: username
+  length: 6

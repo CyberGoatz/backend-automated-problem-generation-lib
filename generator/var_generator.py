@@ -9,6 +9,7 @@ from typing import Any, Optional
 
 from better_profanity import profanity
 
+from generator.extra_types import EXTRA_TYPES, MAX_TRIES, VariableError, constraints, generate_extra
 from generator.var_object import Variable
 
 NAME_FILE_PATH = 'names.txt'
@@ -268,19 +269,40 @@ def generate_randomized_arg(variables: list[Variable], player_seed: int) -> list
         list of Variable objects
             list of Variable objects filled with generate valued in dependence on restrictions
     """
+    done: dict[str, Variable] = {}
     for step, var in enumerate(variables):
         init_seed(player_seed + step)
-        if var.type.lower() == 'username':
-            var.generated_value = get_random_name(get_cwd(NAME_FILE_PATH), var)
-        elif var.type.lower() == 'password':
-            var.generated_value = get_random_password(var)
-        elif var.type.lower() == 'text':
-            var.generated_value = get_random_text(get_cwd(TEXT_FILE_PATH))
-        elif var.type.lower() == 'port':
-            var.generated_value = get_random_port(var)
-        elif var.type.lower() == 'ip' or var.type.lower() == 'ipv4':
-            var.generated_value = get_random_ip(var)
+        accepted = constraints(var, done)
+        var.generated_value = _draw(var, done)
+        if accepted is not None:
+            # Extra exclusions (prohibited_ranges, prohibited_patterns, different_from): draw again until one fits.
+            for _ in range(MAX_TRIES):
+                if accepted():
+                    break
+                var.generated_value = _draw(var, done)
+            else:
+                raise VariableError(f"APG variable '{var.name}': no value passes its exclusions; widen the range")
+        done[var.name] = var
     return variables
+
+
+def _draw(var: Variable, done: dict[str, Variable]) -> str:
+    """Draw one value for the variable from the current random state."""
+    kind = var.type.lower()
+    if kind == 'username':
+        return get_random_name(get_cwd(NAME_FILE_PATH), var)
+    if kind == 'password':
+        return get_random_password(var)
+    if kind == 'text':
+        return get_random_text(get_cwd(TEXT_FILE_PATH))
+    if kind == 'port':
+        return get_random_port(var)
+    if kind in ('ip', 'ipv4'):
+        return get_random_ip(var)
+    if kind in EXTRA_TYPES:
+        return generate_extra(var, done)
+    # An unknown type used to leave an empty answer; fail instead.
+    raise VariableError(f"APG variable '{var.name}': unknown type '{var.type}'")
 
 
 def map_var_list_to_dict(var_list: list[Variable]) -> dict[str, str]:

@@ -45,6 +45,7 @@ class Variable:
         v_max: Optional[Any],
         v_prohibited_list: list[Any],
         v_length: Optional[int],
+        v_options: Optional[dict[str, Any]] = None,
     ) -> None:
         self.name = v_name
         self.type = v_type
@@ -53,6 +54,10 @@ class Variable:
         self.max = v_max
         self.length = v_length
         self.prohibited = v_prohibited_list
+        # Every key of the variable in the variables file (used by extra_types).
+        self.options = v_options or {}
+        # The point in time behind a generated `timestamp` value (used by relative_to and prohibited_ranges).
+        self.moment: Any = None
 
     @override
     def __str__(self) -> str:

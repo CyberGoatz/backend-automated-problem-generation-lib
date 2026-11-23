@@ -30,7 +30,7 @@ def get_variables(variables_raw: dict[str, dict[str, Any]]) -> list[Variable]:
         v_prohibited = variable_options.get('prohibited')
         if v_prohibited is None:
             v_prohibited = []
-        var_objects.append(Variable(variable_name, v_type, v_min, v_max, v_prohibited, v_length))
+        var_objects.append(Variable(variable_name, v_type, v_min, v_max, v_prohibited, v_length, variable_options))
 
     return var_objects
 
