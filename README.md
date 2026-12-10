@@ -1,5 +1,28 @@
-> **Archived.** This repository is archived and no longer maintained here. The library has been moved into [backend-sandbox-platform](https://github.com/cyberrangecz/backend-sandbox-platform) as [`libs/automated-problem-generation-lib`](https://github.com/cyberrangecz/backend-sandbox-platform/tree/master/libs/automated-problem-generation-lib), where development continues. Please open issues and pull requests there. The code below is kept for historical reference only.
+# cybergoatz-automated-problem-generation-lib
 
+Per-sandbox answer generator for the CyberGoatz platform. It produces the random values
+(passwords, ports, IPs, codes, ...) that make every sandbox's training answers different.
+
+This package is a CyberGoatz-maintained fork of CyberRangeCZ's
+`backend-automated-problem-generation-lib` (archived upstream). It keeps the existing
+`generator` Python import namespace, so existing code keeps working, while publishing the fork
+under the separate `cybergoatz-automated-problem-generation-lib` distribution name. On top of
+upstream it adds the `int`, `hex`, `choice`, `pattern`, `timestamp` and `mac` types and the
+`relative_to`, `prohibited_ranges`, `prohibited_patterns` and `different_from` options
+(see below).
+
+## Installation
+
+```bash
+pip install cybergoatz-automated-problem-generation-lib
+```
+
+## Releasing
+
+Bump `version` in `pyproject.toml`, then push a matching `v<version>` tag. The
+`Publish to PyPI` workflow runs the tests, builds, and publishes with PyPI trusted publishing.
+
+---
 
 # Welcome to the generator library's documentation!
 
@@ -17,7 +40,7 @@ It supports only Python 3.6, and the above Python versions may work as well, how
 
 Install with pip:
 
-```pip install generator.whl```
+```pip install cybergoatz-automated-problem-generation-lib```
 
 Use `generator.var_parser()` to parse input variables in the file and then use `generator.var_generator()` to generate directory filled with generated data.
 

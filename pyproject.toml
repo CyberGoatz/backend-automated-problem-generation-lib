@@ -1,16 +1,24 @@
 [project]
-name = "crczp-automated-problem-generation-lib"
+name = "cybergoatz-automated-problem-generation-lib"
 version = "1.1.0"
-description = "Random generator of selected variables"
+description = "CyberGoatz platform per-sandbox answer generator (random values for training variables)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
-authors = [{ name = "Daniel Kosc", email = "485652@mail.muni.cz" }]
+authors = [
+    { name = "Chainscore Labs", email = "hello@chainscore.finance" },
+    { name = "Kartik", email = "kartik@chainscorelabs.com" },
+    { name = "Daniel Kosc", email = "485652@mail.muni.cz" },
+]
 dependencies = [
     "PyYAML>=6.0.2",
     "better-profanity==0.6.1",
     "typing_extensions>=4.0.0"
 ]
+
+[project.urls]
+GitHub = "https://github.com/CyberGoatz/backend-automated-problem-generation-lib"
+Upstream = "https://github.com/cyberrangecz/backend-automated-problem-generation-lib"
 
 [build-system]
 # TODO: Replace this with uv_build when it is it released for GA.

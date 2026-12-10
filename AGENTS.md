@@ -7,7 +7,7 @@ should interact with this repository.
 
 For a high-level description, usage examples, and API overview, see the main project documentation:
 
-[README.md](https://github.com/cyberrangecz/backend-automated-problem-generation-lib/blob/master/README.md)
+[README.md](README.md)
 
 **Repository:** `backend-automated-problem-generation-lib`
 
